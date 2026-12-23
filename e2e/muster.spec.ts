@@ -243,3 +243,37 @@ test('totals say "keine Angabe" when no entry has the value, and 0 on an empty d
   await expect(page.getByRole('definition').filter({ hasText: /\b0( von \d+)? g/ })).toHaveCount(0);
   await expectSoundLayout(page);
 });
+
+test('bars and running time say what they show', async ({ page }) => {
+  await page.goto('#/muster/heute');
+  await expect(page.getByText('Abschnitte: Frühstück, Mittag, Snacks')).toBeVisible();
+  await expect(page.getByText('Mahlzeit', { exact: true })).toBeVisible();
+  await tab(page, 'Essen').click();
+  await expect(page.getByText('Abschnitte: Frühstück, Mittag, Snacks')).toBeVisible();
+  await tab(page, 'Training').click();
+  await expect(page.getByText(/^Ganzkörper B, Dauer 0:0\d$/)).toBeVisible();
+});
+
+test('resuming a rest never shows a longer time', async ({ page }) => {
+  await page.goto('#/muster/training');
+  await button(page, 'Satz 1 abschließen').click();
+  const rest = page.getByRole('timer', { name: 'Pause' });
+  await expect(rest).toHaveText('1:26', { timeout: 8000 });
+  await button(page, 'Pause anhalten').click();
+  await expect(button(page, 'Pause fortsetzen')).toBeVisible();
+  const stopped = await rest.textContent();
+  await page.waitForTimeout(2500);
+  // Records every text the timer had, also one that is replaced before the next picture.
+  await rest.evaluate((el) => {
+    const texts: string[] = [];
+    Object.assign(window, { texts });
+    new MutationObserver((records) => {
+      for (const r of records) texts.push(r.oldValue ?? '');
+      texts.push(el.textContent!);
+    }).observe(el, { characterData: true, characterDataOldValue: true, subtree: true });
+  });
+  await button(page, 'Pause fortsetzen').click();
+  await expect.poll(() => rest.textContent()).not.toBe(stopped);
+  const texts = await page.evaluate(() => (window as unknown as { texts: string[] }).texts);
+  expect(texts.filter((text) => text > stopped!)).toEqual([]);
+});

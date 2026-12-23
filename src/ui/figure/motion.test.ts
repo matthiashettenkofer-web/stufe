@@ -54,6 +54,13 @@ describe('poseAlong', () => {
     }
   });
 
+  it('keeps the legs straight throughout the push-up', () => {
+    const s = spec('pushup-full');
+    for (const pose of [s.start, s.end, ...steps.map((t) => poseAlong(s, t))]) {
+      for (const leg of limbs.slice(2)) expect(angle(pose, leg)).toBeGreaterThan(176);
+    }
+  });
+
   it('keeps the arms long throughout the swing', () => {
     for (const t of steps) {
       const pose = poseAlong(spec('kettlebell-swing'), t);

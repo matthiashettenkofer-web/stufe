@@ -84,6 +84,7 @@ function Fasten() {
       <p className="skala stunden" aria-hidden="true">
         {[0, 6, 12, 18, 24].map((hour) => <span key={hour} style={{ left: percent(hour) }}>{hour}</span>)}
       </p>
+      {meals.length > 0 && <p className="legende"><i />Mahlzeit</p>}
     </>
   );
 }

@@ -30,6 +30,14 @@ export function poseAlong(spec: FigureSpec, position: number): Pose {
 function keepLengths(a: Pose, b: Pose, t: number, floor: number): Pose {
   const pose = interpolatePose(a, b, t);
 
+  // Straight legs on a planted foot, as in the push-up: the hip moves on an arc around the foot.
+  // A straight path would be shorter and bend the knees on the way.
+  for (const leg of legs) {
+    if (distance(a[leg.tip], b[leg.tip]) >= PLANTED || !isStraight(a, leg) || !isStraight(b, leg)) continue;
+    pose[leg.root] = swing(a, b, t, leg.tip, leg.root, pose[leg.tip]);
+    pose.hip = pose[leg.root];
+  }
+
   pose.neck = swing(a, b, t, 'hip', 'neck', pose.hip);
   pose.head = swing(a, b, t, 'neck', 'head', pose.neck);
   for (const { root } of arms) pose[root] = swing(a, b, t, 'neck', root, pose.neck);
@@ -54,6 +62,11 @@ function keepLengths(a: Pose, b: Pose, t: number, floor: number): Pose {
     pose[tip] = target;
   }
   return pose;
+}
+
+function isStraight(pose: Pose, { root, middle, tip }: Limb): boolean {
+  const length = distance(pose[root], pose[middle]) + distance(pose[middle], pose[tip]);
+  return distance(pose[root], pose[tip]) > 0.999 * length;
 }
 
 /** Turns the bone from `from` to `to` the short way round instead of cutting the corner. */

@@ -113,6 +113,10 @@ function SideView({ pose, props }: { pose: Pose; props: Prop[] }) {
     <>
       <path d={boneShape(pose.head, pose.neck, profiles.neck)} />
       <path d={boneShape(pose.neck, pose.hip, profiles.torso)} />
+    </>
+  );
+  const head = (
+    <>
       <path d={shape.placedShape(pose.head, face, shape.headSide)} />
       <path className="figure-wear" d={shape.placedShape(pose.head, face, shape.hairSide)} />
     </>
@@ -120,8 +124,10 @@ function SideView({ pose, props }: { pose: Pose; props: Prop[] }) {
   const load = bell && kettlebell(pose, bell.hand);
 
   // With both hands on the bell the arms pass between the legs, so the near leg covers them.
-  if (bell?.hand === 'both') return <>{arm('L')}{leg('L')}{load}{trunk}<ArmGap pose={pose} />{arm('R')}{leg('R')}</>;
-  return <>{arm('L')}{leg('L')}{trunk}{leg('R')}<ArmGap pose={pose} />{load?.[0]}{arm('R')}{load?.[1]}</>;
+  if (bell?.hand === 'both') return <>{arm('L')}{leg('L')}{load}{trunk}{head}<ArmGap pose={pose} />{arm('R')}{leg('R')}</>;
+  // The head covers an arm held up beside it, so that its outline stays whole.
+  if (bell) return <>{arm('L')}{leg('L')}{trunk}{leg('R')}{load?.[0]}{arm('R')}{load?.[1]}{head}</>;
+  return <>{arm('L')}{leg('L')}{trunk}{head}{leg('R')}<ArmGap pose={pose} />{arm('R')}</>;
 }
 
 function BackView({ pose }: { pose: Pose }) {

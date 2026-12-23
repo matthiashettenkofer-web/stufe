@@ -333,6 +333,22 @@ div.app {
   font-variant-numeric: tabular-nums;
 }
 
+.legende {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.legende i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
 .rest + .makros {
   margin-top: var(--gap);
 }

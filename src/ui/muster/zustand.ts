@@ -59,14 +59,14 @@ export function aendern(change: (current: Zustand) => Partial<Zustand>) {
   listeners.forEach((listener) => listener());
 }
 
-/** The current time, updated while `running`. */
+/** The current time; draws again every quarter second while `running`. */
 export function useJetzt(running = true): number {
-  const [now, setNow] = useState(jetzt);
+  const [, draw] = useState(0);
   useEffect(() => {
     if (!running) return;
-    setNow(jetzt());
-    const id = setInterval(() => setNow(jetzt()), 250);
+    const id = setInterval(() => draw((n) => n + 1), 250);
     return () => clearInterval(id);
   }, [running]);
-  return now;
+  // Read on every drawing, so that no old time shows after a pause.
+  return jetzt();
 }

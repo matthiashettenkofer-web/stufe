@@ -9,6 +9,9 @@ export function Restkalorien({ eintraege, klein, onAdd }: Props) {
   const { kcal } = summe(eintraege);
   const left = ZIEL.kcal - kcal;
   const scale = Math.max(kcal, ZIEL.kcal);
+  const parts = MAHLZEITEN.map((meal) => ({ meal, kcal: summe(eintraege.filter((e) => e.mahlzeit === meal)).kcal })).filter(
+    (part) => part.kcal > 0,
+  );
 
   return (
     <div className={klein ? 'rest klein' : 'rest'}>
@@ -21,16 +24,14 @@ export function Restkalorien({ eintraege, klein, onAdd }: Props) {
         </button>
       </div>
       <div className="kcal-balken" aria-hidden="true">
-        {MAHLZEITEN.map((meal) => {
-          const part = summe(eintraege.filter((e) => e.mahlzeit === meal)).kcal;
-          return part > 0 && <i key={meal} style={{ width: `${(part / scale) * 100}%` }} />;
-        })}
+        {parts.map((part) => <i key={part.meal} style={{ width: `${(part.kcal / scale) * 100}%` }} />)}
         {left < 0 && <b style={{ left: `${(ZIEL.kcal / scale) * 100}%` }} />}
       </div>
       <p className="skala">
         <span>{zahl(kcal)} gegessen</span>
         <span style={{ marginRight: `${(1 - ZIEL.kcal / scale) * 100}%` }}>Ziel {zahl(ZIEL.kcal)}</span>
       </p>
+      {parts.length > 0 && <p className="legende">Abschnitte: {parts.map((part) => part.meal).join(', ')}</p>}
     </div>
   );
 }

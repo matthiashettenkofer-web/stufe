@@ -42,7 +42,7 @@ export function Training() {
 
 function Laufzeit({ seit }: { seit: number | null }) {
   const now = useJetzt();
-  return <span className="ziffern">{dauer(seit === null ? 0 : now - seit)}</span>;
+  return <span className="ziffern">Dauer {dauer(seit === null ? 0 : now - seit)}</span>;
 }
 
 function UebungAnsicht({ index, exercise, sets }: { index: number; exercise: Uebung; sets: Satz[] }) {
