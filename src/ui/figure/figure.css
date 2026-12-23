@@ -1,0 +1,102 @@
+:root {
+  --figure: #6a7077;
+  --figure-wear: #2b2f34;
+  --figure-far: #b3b7bb;
+  --figure-far-wear: #8b9096;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --figure: #c3c7cb;
+    --figure-wear: #7d838a;
+    --figure-far: #6b7076;
+    --figure-far-wear: #4b5056;
+  }
+}
+
+.figure {
+  display: flex;
+  gap: 8px;
+}
+
+.figure > div {
+  flex: 1;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: var(--figure);
+}
+
+.figure .figure-wear {
+  fill: var(--figure-wear);
+}
+
+.figure .figure-far {
+  fill: var(--figure-far);
+}
+
+.figure .figure-far .figure-wear {
+  fill: var(--figure-far-wear);
+}
+
+.figure .figure-gap {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.figure .figure-bell {
+  fill: var(--accent);
+}
+
+.figure .figure-handle,
+.figure .figure-bar {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.figure .figure-bar {
+  stroke-width: 4;
+}
+
+.figure .figure-ground {
+  stroke: var(--line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.figure-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px var(--gap);
+}
+
+.figure-row > span {
+  flex: 1;
+}
+
+.figure-row > .figure {
+  flex: 0 0 72px;
+}
+
+.figure-card {
+  margin-bottom: var(--gap);
+  padding: var(--gap);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.figure-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}

@@ -1,0 +1,120 @@
+import type { FigureSpec } from '../../core/pose';
+
+export const poses: FigureSpec[] = [
+  {
+    id: 'pushup-full',
+    label: 'Voller Liegestütz',
+    start: {
+      head: [140.4, 124.1], neck: [126.7, 128.8], hip: [84.2, 146.6],
+      shoulderL: [120.6, 132.4], elbowL: [122.3, 158.3], handL: [126.5, 183],
+      shoulderR: [120.6, 132.4], elbowR: [117.3, 158.2], handR: [120.5, 183],
+      hipL: [84.2, 146.6], kneeL: [54.8, 163.7], footL: [22, 174.2],
+      hipR: [84.2, 146.6], kneeR: [54.8, 163.7], footR: [22, 174.2],
+    },
+    end: {
+      head: [150.4, 167.6], neck: [135.9, 167.3], hip: [89.9, 169.5],
+      shoulderL: [128.9, 168.7], elbowL: [103.4, 173.5], handL: [126.5, 183],
+      shoulderR: [128.9, 168.7], elbowR: [103.2, 164.9], handR: [120.5, 183],
+      hipL: [89.9, 169.5], kneeL: [56.5, 175.5], footL: [22, 174.2],
+      hipR: [89.9, 169.5], kneeR: [56.5, 175.5], footR: [22, 174.2],
+    },
+    props: [{ kind: 'floor', at: 186 }],
+  },
+  {
+    id: 'pullup-full',
+    label: 'Klimmzug',
+    start: {
+      head: [100, 52.7], neck: [100, 66.2], hip: [100, 112.2],
+      shoulderL: [83.5, 72.7], elbowL: [69.3, 50.9], handL: [62, 27],
+      shoulderR: [116.5, 72.7], elbowR: [130.7, 50.9], handR: [138, 27],
+      hipL: [92.5, 113.2], kneeL: [91.5, 147.2], footL: [93, 181.7],
+      hipR: [107.5, 113.2], kneeR: [108.5, 147.2], footR: [107, 181.7],
+    },
+    end: {
+      head: [100, 18], neck: [100, 32], hip: [100, 78],
+      shoulderL: [83.5, 38.5], elbowL: [60.5, 51.8], handL: [62, 27],
+      shoulderR: [116.5, 38.5], elbowR: [139.5, 51.8], handR: [138, 27],
+      hipL: [92.5, 79], kneeL: [91.5, 113], footL: [93, 147.5],
+      hipR: [107.5, 79], kneeR: [108.5, 113], footR: [107, 147.5],
+    },
+    props: [{ kind: 'bar', at: 27 }],
+    view: 'back',
+  },
+  {
+    id: 'kettlebell-swing',
+    label: 'Kettlebell-Swing, beidhändig',
+    start: {
+      head: [114.7, 107.4], neck: [101.7, 113.8], hip: [59, 131],
+      shoulderL: [96, 119.5], elbowL: [73.3, 132.1], handL: [53.9, 147.9],
+      shoulderR: [96, 119.5], elbowR: [73.3, 132.1], handR: [53.9, 147.9],
+      hipL: [62, 131], kneeL: [92.5, 146], footL: [91, 180.5],
+      hipR: [59, 131], kneeR: [89.3, 146.4], footR: [84, 180.5],
+    },
+    end: {
+      head: [88, 52.4], neck: [84.7, 66.5], hip: [85.5, 112.5],
+      shoulderL: [85.8, 73.5], elbowL: [111.5, 77.5], handL: [136.5, 77],
+      shoulderR: [85.8, 73.5], elbowR: [111.5, 77.5], handR: [136.5, 77],
+      hipL: [88, 112.5], kneeL: [93.3, 146.1], footL: [91, 180.5],
+      hipR: [85.5, 112.5], kneeR: [88.8, 146.3], footR: [84, 180.5],
+    },
+    props: [{ kind: 'floor', at: 186 }, { kind: 'kettlebell', hand: 'both' }],
+  },
+  {
+    id: 'turkish-getup',
+    label: 'Turkish Get-up',
+    start: {
+      head: [25.5, 175.8], neck: [40, 176.4], hip: [86, 176],
+      shoulderL: [47, 178], elbowL: [52, 182.4], handL: [56, 183],
+      shoulderR: [47, 174.5], elbowR: [48.6, 148.5], handR: [47, 123.6],
+      hipL: [86, 176], kneeL: [120, 175], footL: [154, 180.8],
+      hipR: [86, 176], kneeR: [105.7, 148.3], footR: [118, 180.5],
+    },
+    between: [
+      {
+        head: [37.1, 140.6], neck: [47.9, 150.3], hip: [86, 176],
+        shoulderL: [55.1, 152.1], elbowL: [53.6, 181.5], handL: [56, 183],
+        shoulderR: [54.2, 153.4], elbowR: [55.8, 127.4], handR: [54.2, 102.5],
+        hipL: [86, 176], kneeL: [120, 175], footL: [154, 180.8],
+        hipR: [86, 176], kneeR: [105.7, 148.3], footR: [118, 180.5],
+      },
+      {
+        head: [58, 122.5], neck: [63, 136.2], hip: [86, 176],
+        shoulderL: [68.7, 141], elbowL: [61.3, 162], handL: [56, 183],
+        shoulderR: [67.4, 141.7], elbowR: [69, 115.8], handR: [67.4, 90.8],
+        hipL: [86, 176], kneeL: [120, 175], footL: [154, 180.8],
+        hipR: [86, 176], kneeR: [105.7, 148.3], footR: [118, 180.5],
+      },
+      {
+        head: [31.5, 126.5], neck: [42.7, 135.8], hip: [84, 156],
+        shoulderL: [50, 136.7], elbowL: [43, 161.7], handL: [56, 183],
+        shoulderR: [49.4, 138], elbowR: [51, 112.1], handR: [49.4, 87.1],
+        hipL: [84, 156], kneeL: [116.1, 167.3], footL: [150.5, 180.8],
+        hipR: [84, 156], kneeR: [116.5, 146], footR: [118, 180.5],
+      },
+      {
+        head: [28.6, 114.6], neck: [38.7, 125], hip: [78.5, 148],
+        shoulderL: [46, 126.3], elbowL: [50, 152], handL: [56, 183],
+        shoulderR: [45.2, 127.6], elbowR: [46.8, 101.7], handR: [45.2, 76.7],
+        hipL: [78.5, 148], kneeL: [82, 181.2], footL: [48.6, 173],
+        hipR: [78.5, 148], kneeR: [112.5, 146.4], footR: [118, 180.5],
+      },
+      {
+        head: [89.5, 87.2], neck: [84.5, 101.3], hip: [84.5, 147.3],
+        shoulderL: [87, 108.3], elbowL: [84.3, 134.2], handL: [86.9, 159],
+        shoulderR: [82.5, 108.3], elbowR: [83.4, 82.3], handR: [81.2, 57.4],
+        hipL: [84.5, 147.3], kneeL: [82, 181.2], footL: [48.6, 173],
+        hipR: [84.5, 147.3], kneeR: [118.5, 146], footR: [118, 180.5],
+      },
+    ],
+    end: {
+      head: [121, 52.4], neck: [116.1, 66.5], hip: [116.5, 112.5],
+      shoulderL: [118.7, 73.5], elbowL: [117.3, 99.4], handL: [120.8, 124.2],
+      shoulderR: [114.2, 73.5], elbowR: [115.1, 47.5], handR: [112.8, 22.6],
+      hipL: [119, 112.5], kneeL: [124.8, 146], footL: [124, 180.5],
+      hipR: [116.5, 112.5], kneeR: [121.3, 146.2], footR: [118, 180.5],
+    },
+    props: [{ kind: 'floor', at: 186 }, { kind: 'kettlebell', hand: 'R' }],
+    // The supporting arm points sideways away from the viewer until the body is upright.
+    foreshortened: ['elbowL'],
+  },
+];
