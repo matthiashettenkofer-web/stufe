@@ -7,7 +7,8 @@ import { BarcodeTest } from './test/BarcodeTest';
 import { HealthTest } from './test/HealthTest';
 import { StorageTest } from './test/StorageTest';
 
-type Route = { hash: string; title: string; Page: ComponentType };
+/** `full` pages draw the whole screen themselves, including the heading. */
+type Route = { hash: string; title: string; Page: ComponentType; full?: boolean };
 
 const groups: { title: string; routes: Route[] }[] = [
   {
@@ -21,9 +22,9 @@ const groups: { title: string; routes: Route[] }[] = [
   {
     title: 'Muster',
     routes: [
-      { hash: '#/muster/heute', title: 'Heute', Page: Heute },
-      { hash: '#/muster/essen', title: 'Essen', Page: Essen },
-      { hash: '#/muster/training', title: 'Training', Page: Training },
+      { hash: '#/muster/heute', title: 'Heute', Page: Heute, full: true },
+      { hash: '#/muster/essen', title: 'Essen', Page: Essen, full: true },
+      { hash: '#/muster/training', title: 'Training', Page: Training, full: true },
       { hash: '#/muster/bilder', title: 'Übungsbilder', Page: Bilder },
     ],
   },
@@ -44,8 +45,9 @@ export function App() {
   }, [hash]);
 
   if (!route) return <Start />;
+  if (route.full) return <route.Page />;
   return (
-    <main>
+    <main className="page">
       <a className="back" href="#/">Zurück</a>
       <h1>{route.title}</h1>
       <route.Page />
@@ -55,7 +57,7 @@ export function App() {
 
 function Start() {
   return (
-    <main>
+    <main className="page">
       <h1>Etappe 0</h1>
       {groups.map((group) => (
         <section key={group.title}>

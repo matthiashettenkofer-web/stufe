@@ -1,21 +1,65 @@
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light dark;
+
+  /* Colour */
   --bg: #f6f6f4;
   --surface: #ffffff;
   --text: #17181a;
   --muted: #5f6368;
   --line: #e2e2df;
+  /* Empty part of bars and scales */
+  --fill: #e0e2de;
+  /* Edge of controls, at least 3:1 against bg and surface */
+  --control: #82868a;
   --accent: #1f6f5c;
+  --accent-soft: #d3e4de;
   --on-accent: #ffffff;
-  --tap: 44px;
+
+  /* Type */
+  --font: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  --text-tab: 0.6875rem;
+  --text-small: 0.8125rem;
+  --text-label: 0.9375rem;
+  --text-body: 1rem;
+  --text-title: 1.1875rem;
+  --text-page: 1.75rem;
+  --text-figure: 1.75rem;
+  --text-display: 4.25rem;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
   --gap: 16px;
+  --space-5: 24px;
+
+  /* Shape and touch */
+  --tap: 44px;
   --radius: 12px;
-  font-family: system-ui, -apple-system, sans-serif;
+  --radius-small: 4px;
+
+  font-family: var(--font);
   font-size: 17px;
   line-height: 1.4;
   background: var(--bg);
   color: var(--text);
   -webkit-text-size-adjust: 100%;
+}
+
+/* On iOS only: follow the text size chosen in the system settings. */
+@supports (-webkit-touch-callout: none) {
+  :root {
+    font: -apple-system-body;
+    font-family: var(--font);
+    line-height: 1.4;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -25,7 +69,10 @@
     --text: #f1f1ef;
     --muted: #a2a6ab;
     --line: #2d2f33;
+    --fill: #34373b;
+    --control: #7a7f85;
     --accent: #5cc2a7;
+    --accent-soft: #21433a;
     --on-accent: #08201a;
   }
 }
@@ -38,26 +85,32 @@ body {
   margin: 0;
 }
 
-main {
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Start page, test pages and figure samples */
+.page {
   max-width: 34rem;
   margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + var(--gap)) calc(env(safe-area-inset-right) + var(--gap))
     calc(env(safe-area-inset-bottom) + var(--gap)) calc(env(safe-area-inset-left) + var(--gap));
 }
 
-h1 {
+:where(.page) h1 {
   font-size: 2rem;
   margin: 8px 0 24px;
 }
 
-h2 {
+:where(.page) h2 {
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--muted);
   margin: 24px 0 8px;
 }
 
-a {
+:where(.page) a {
   color: var(--accent);
 }
 
@@ -102,7 +155,7 @@ a {
   text-align: right;
 }
 
-button {
+:where(.page) button {
   width: 100%;
   min-height: var(--tap);
   margin-top: var(--gap);
@@ -136,17 +189,16 @@ button {
   display: none;
 }
 
-form {
+:where(.page) form {
   margin-top: 24px;
 }
 
-label {
+:where(.page) label {
   display: block;
   margin-bottom: 8px;
 }
 
-input,
-textarea {
+:where(.page) :is(input, textarea) {
   width: 100%;
   min-height: var(--tap);
   padding: 8px var(--gap);
@@ -157,7 +209,7 @@ textarea {
   font: inherit;
 }
 
-textarea {
+:where(.page) textarea {
   display: block;
 }
 
@@ -170,13 +222,13 @@ textarea {
   overflow-wrap: anywhere;
 }
 
-summary {
+:where(.page) summary {
   min-height: var(--tap);
   margin-top: 24px;
   padding: 10px 0;
   color: var(--accent);
 }
 
-code {
+:where(.page) code {
   overflow-wrap: anywhere;
 }
