@@ -145,7 +145,8 @@ label {
   margin-bottom: 8px;
 }
 
-input {
+input,
+textarea {
   width: 100%;
   min-height: var(--tap);
   padding: 8px var(--gap);
@@ -154,4 +155,28 @@ input {
   background: var(--surface);
   color: var(--text);
   font: inherit;
+}
+
+textarea {
+  display: block;
+}
+
+.field + .field {
+  margin-top: var(--gap);
+}
+
+.rejected li {
+  padding: 8px var(--gap);
+  overflow-wrap: anywhere;
+}
+
+summary {
+  min-height: var(--tap);
+  margin-top: 24px;
+  padding: 10px 0;
+  color: var(--accent);
+}
+
+code {
+  overflow-wrap: anywhere;
 }
