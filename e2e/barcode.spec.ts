@@ -92,7 +92,12 @@ test.describe('mit abgefangener Produktdatenbank', () => {
     await expect(page.locator('dt:text-is("Kalorien") + dd')).toHaveText('keine Angabe');
     await expect(page.locator('dt:text-is("Eiweiß") + dd')).toHaveText('12,5 g');
     await expect(page.getByText('Quelle: Open Food Facts')).toBeVisible();
-    await expect(page.getByText(/Benötigte Zeit: \d+,\d s/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Open Food Facts' })).toHaveAttribute('href', 'https://world.openfoodfacts.org');
+    await expect(page.getByRole('link', { name: 'Open Database License' })).toHaveAttribute(
+      'href',
+      'https://opendatacommons.org/licenses/odbl/1-0/',
+    );
+    await expect(page.getByText(/^Abfrage \d+,\d s$/)).toBeVisible();
   });
 
   test('ungültige Eingabe wird nicht abgefragt', async ({ page, context, baseURL }) => {
@@ -129,8 +134,86 @@ test.describe('mit abgefangener Produktdatenbank', () => {
     await page.getByRole('button', { name: 'Kamera starten' }).click();
     await expect(page.getByRole('heading', { name: 'Testriegel' })).toBeVisible();
     await expect(page.getByText(CODE)).toBeVisible();
+    await expect(page.getByText('Kamerabild 640 × 480')).toBeVisible();
+    await expect(page.getByText(/^Kamerastart \d+,\d s, Erkennung \d+,\d s, Abfrage \d+,\d s$/)).toBeVisible();
     expect(await cameraStates(page)).toEqual(['ended']);
     expect(foreign).toEqual([offUrl]);
+  });
+
+  test('Kamera in hoher Auflösung, Hinweis und tatsächliche Größe während des Scans', async ({ page }) => {
+    await fakeCamera(page);
+    // Blank pictures, so the scan goes on.
+    await page.addInitScript(() => {
+      CanvasRenderingContext2D.prototype.fillRect = () => {};
+      const open = navigator.mediaDevices.getUserMedia;
+      navigator.mediaDevices.getUserMedia = async (constraints) => {
+        Object.assign(window, { constraints });
+        const stream = await open(constraints);
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 480;
+        const context = canvas.getContext('2d')!;
+        setInterval(() => context.clearRect(0, 0, 640, 480), 100);
+        stream.addTrack(canvas.captureStream(10).getTracks()[0]!);
+        stream.removeTrack(stream.getTracks()[0]!);
+        return stream;
+      };
+    });
+    await page.goto('./#/test/barcode');
+    const hint = page.getByText('Code quer über das Bild halten. Bei unscharfem Bild 15 bis 25 cm Abstand.');
+    await expect(hint).toHaveCount(0);
+    await page.getByRole('button', { name: 'Kamera starten' }).click();
+    await expect(hint).toBeVisible();
+    await expect(page.getByText('Kamerabild 640 × 480')).toBeVisible();
+    const constraints = await page.evaluate(() => (window as unknown as { constraints: MediaStreamConstraints }).constraints);
+    expect(constraints.video).toEqual({ facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } });
+  });
+
+  test('Abbrechen, während der Decoder lädt, fragt die Kamera nicht an', async ({ page }) => {
+    await fakeCamera(page);
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/*.wasm', async (route) => {
+      await released;
+      await route.continue();
+    });
+    await page.goto('./#/test/barcode');
+    const loading = page.waitForRequest('**/*.wasm');
+    await page.getByRole('button', { name: 'Kamera starten' }).click();
+    await loading;
+    await page.getByRole('button', { name: 'Abbrechen' }).click();
+    const loaded = page.waitForResponse('**/*.wasm');
+    release();
+    await (await loaded).finished();
+    await page.waitForTimeout(1000);
+    expect(await page.evaluate(() => 'cameraRequested' in window)).toBe(false);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
+  test('eine abgebrochene, verspätete Kamera nimmt der neuen nicht das Bild', async ({ page }) => {
+    await fakeCamera(page);
+    await page.addInitScript(() => {
+      CanvasRenderingContext2D.prototype.fillRect = () => {};
+      const open = navigator.mediaDevices.getUserMedia;
+      let calls = 0;
+      navigator.mediaDevices.getUserMedia = async (constraints) => {
+        const late = calls++ === 0;
+        const stream = await open(constraints);
+        if (late) await new Promise((resolve) => setTimeout(resolve, 1000));
+        return stream;
+      };
+    });
+    await page.goto('./#/test/barcode');
+    await page.getByRole('button', { name: 'Kamera starten' }).click();
+    await expect.poll(() => cameraStates(page).catch(() => [])).toEqual(['live']);
+    await page.getByRole('button', { name: 'Abbrechen' }).click();
+    await page.getByRole('button', { name: 'Kamera starten' }).click();
+    await expect.poll(() => cameraStates(page)).toEqual(['ended', 'live']);
+    const shown = await page.evaluate(() => {
+      const stream = document.querySelector('video')!.srcObject as MediaStream | null;
+      return stream?.getTracks()[0] === (window as unknown as { cameraTracks: MediaStreamTrack[] }).cameraTracks[1];
+    });
+    expect(shown).toBe(true);
   });
 
   for (const [name, startDelayMs] of [['läuft', 0], ['noch startet', 500]] as const) {

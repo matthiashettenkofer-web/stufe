@@ -39,20 +39,28 @@ function scannerMessage(error: unknown): string {
 
 const format = (n: number, digits: number) => n.toLocaleString('de-DE', { maximumFractionDigits: digits });
 
-type Lookup = { barcode: string; result?: LookupResult; seconds?: number };
+const formatSeconds = (n: number) =>
+  `${n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
+
+/** Seconds from the tap to the first picture, and from there to the code. */
+type ScanTimes = { camera: number; recognition: number };
+
+type Lookup = { barcode: string; scan?: ScanTimes; result?: LookupResult; seconds?: number };
 
 export function BarcodeTest() {
   const video = useRef<HTMLVideoElement>(null);
   // Stops the current camera session, including one that is still starting.
-  const stopCamera = useRef(() => {});
+  const camera = useRef<AbortController>(null);
+  const firstPicture = useRef<number>(null);
   const latest = useRef(0);
   const [scanning, setScanning] = useState(false);
+  const [resolution, setResolution] = useState('');
   const [input, setInput] = useState('');
   const [problem, setProblem] = useState('');
   const [lookup, setLookup] = useState<Lookup>();
 
   function stop() {
-    stopCamera.current();
+    camera.current?.abort();
     setScanning(false);
   }
 
@@ -62,49 +70,45 @@ export function BarcodeTest() {
     document.addEventListener('visibilitychange', onHidden);
     return () => {
       document.removeEventListener('visibilitychange', onHidden);
-      stopCamera.current();
+      camera.current?.abort();
     };
   }, []);
 
-  async function search(barcode: string, since = performance.now()) {
+  async function search(barcode: string, scan?: ScanTimes) {
+    const since = performance.now();
     const id = ++latest.current;
-    setLookup({ barcode });
+    setLookup({ barcode, scan });
     const result = await lookupProduct(barcode);
     // A slower, older request must not replace a newer one.
-    if (id === latest.current) setLookup({ barcode, result, seconds: (performance.now() - since) / 1000 });
+    if (id === latest.current) setLookup({ barcode, scan, result, seconds: (performance.now() - since) / 1000 });
   }
 
   function scan() {
     const since = performance.now();
-    let cancelled = false;
-    let stopScanner = () => {};
-    stopCamera.current = () => {
-      cancelled = true;
-      stopScanner();
-    };
+    const session = new AbortController();
+    camera.current = session;
+    firstPicture.current = null;
+    setResolution('');
     latest.current++;
     setLookup(undefined);
     setProblem('');
     setScanning(true);
     const fail = (message: string) => {
-      if (cancelled) return;
+      if (session.signal.aborted) return;
       setScanning(false);
       setProblem(message);
     };
     startScanner(
       video.current!,
+      session.signal,
       (code) => {
         setScanning(false);
-        void search(code, since);
+        const now = performance.now();
+        const picture = firstPicture.current ?? now;
+        void search(code, { camera: (picture - since) / 1000, recognition: (now - picture) / 1000 });
       },
       (error) => fail(scannerMessage(error)),
-    ).then(
-      (stopFn) => {
-        stopScanner = stopFn;
-        if (cancelled) stopFn();
-      },
-      (error) => fail(cameraMessage(error)),
-    );
+    ).catch((error) => fail(cameraMessage(error)));
   }
 
   function submit(event: FormEvent) {
@@ -123,7 +127,20 @@ export function BarcodeTest() {
 
   return (
     <>
-      <video ref={video} className="camera" hidden={!scanning} playsInline muted />
+      <video
+        ref={video}
+        className="camera"
+        hidden={!scanning}
+        playsInline
+        muted
+        onLoadedData={() => (firstPicture.current ??= performance.now())}
+        onResize={(event) => {
+          const { videoWidth, videoHeight } = event.currentTarget;
+          if (videoWidth) setResolution(`${videoWidth} × ${videoHeight}`);
+        }}
+      />
+      {scanning && <p>Code quer über das Bild halten. Bei unscharfem Bild 15 bis 25 cm Abstand.</p>}
+      {resolution && <p className="muted">Kamerabild {resolution}</p>}
       {scanning ? (
         <button type="button" onClick={stop}>Abbrechen</button>
       ) : (
@@ -142,16 +159,24 @@ export function BarcodeTest() {
       </form>
       {problem && <p role="alert">{problem}</p>}
       <div aria-live="polite">
-        {lookup && <Result lookup={lookup} onRetry={() => void search(lookup.barcode)} />}
+        {lookup && <Result lookup={lookup} onRetry={() => void search(lookup.barcode, lookup.scan)} />}
       </div>
     </>
   );
 }
 
-function Result({ lookup: { barcode, result, seconds }, onRetry }: { lookup: Lookup; onRetry: () => void }) {
+function ExternalLink({ href, children }: { href: string; children: string }) {
+  return <a className="external" href={href} target="_blank" rel="noreferrer">{children}</a>;
+}
+
+function Result({ lookup: { barcode, scan, result, seconds }, onRetry }: { lookup: Lookup; onRetry: () => void }) {
   if (!result) return <p className="muted">Suche {barcode} …</p>;
-  const elapsed = seconds!.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const time = <p className="muted">Benötigte Zeit: {elapsed} s</p>;
+  const time = (
+    <p className="muted">
+      {scan && `Kamerastart ${formatSeconds(scan.camera)}, Erkennung ${formatSeconds(scan.recognition)}, `}
+      {`Abfrage ${formatSeconds(seconds!)}`}
+    </p>
+  );
 
   if (result.status !== 'found') {
     return (
@@ -186,7 +211,10 @@ function Result({ lookup: { barcode, result, seconds }, onRetry }: { lookup: Loo
           );
         })}
       </dl>
-      <p className="muted">Quelle: Open Food Facts</p>
+      <p className="muted">
+        Quelle: <ExternalLink href="https://world.openfoodfacts.org">Open Food Facts</ExternalLink>, Lizenz:{' '}
+        <ExternalLink href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</ExternalLink>
+      </p>
       {time}
     </>
   );

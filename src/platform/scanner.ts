@@ -14,14 +14,15 @@ const overrides = {
 };
 
 /**
- * Scans until the first confirmed code. The returned function stops camera and loop.
+ * Scans until the first confirmed code or until the signal is aborted; either stops the camera.
  * If scanning breaks down after the start, the camera is stopped and onError is called.
  */
 export async function startScanner(
   video: HTMLVideoElement,
+  signal: AbortSignal,
   onCode: (code: string) => void,
-  onError?: (error: unknown) => void,
-): Promise<() => void> {
+  onError: (error: unknown) => void,
+): Promise<void> {
   try {
     await prepareZXingModule({ overrides, fireImmediately: true });
   } catch (error) {
@@ -29,10 +30,9 @@ export async function startScanner(
     purgeZXingModule();
     throw error;
   }
-  // The page may have been left while waiting; then the camera must not stay on.
-  if (!video.isConnected) return () => {};
+  if (signal.aborted) return;
   const stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: 'environment', width: { ideal: 1280 } },
+    video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
     audio: false,
   });
   let stopped = false;
@@ -41,24 +41,22 @@ export async function startScanner(
     stopped = true;
     clearTimeout(timer);
     stream.getTracks().forEach((track) => track.stop());
-    video.srcObject = null;
+    // A later start may already show its own picture.
+    if (video.srcObject === stream) video.srcObject = null;
   };
-  if (!video.isConnected) {
-    stop();
-    return stop;
-  }
+  if (signal.aborted) return stop();
+  signal.addEventListener('abort', stop, { once: true });
   const fail = (error: unknown) => {
     if (stopped) return;
     stop();
     console.error(error);
-    onError?.(error);
+    onError(error);
   };
   // Without playsinline iOS opens the video full screen.
   video.setAttribute('playsinline', '');
   video.muted = true;
   video.srcObject = stream;
-  // Not awaited: play() can stay pending until the first picture, and the caller
-  // needs the stop function before that.
+  // Not awaited: play() can stay pending until the first picture.
   video.play().catch(fail);
 
   const canvas = document.createElement('canvas');
@@ -91,5 +89,4 @@ export async function startScanner(
     if (!stopped) timer = setTimeout(scan, FRAME_MS);
   }
   void scan();
-  return stop;
 }
