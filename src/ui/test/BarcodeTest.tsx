@@ -28,7 +28,13 @@ function cameraMessage(error: unknown): string {
     return 'Kein Zugriff auf die Kamera. Erlaube ihn in den Einstellungen und starte erneut, oder gib den Barcode ein.';
   }
   if (name === 'NotFoundError') return 'Keine Kamera gefunden. Gib den Barcode ein.';
-  return 'Der Scanner ließ sich nicht starten. Versuche es erneut oder gib den Barcode ein.';
+  return scannerMessage(error);
+}
+
+/** Names the error, so that a failure on the phone can be diagnosed. */
+function scannerMessage(error: unknown): string {
+  const name = error instanceof Error ? error.name : 'unbekannter Fehler';
+  return `Der Scanner ließ sich nicht starten (${name}). Versuche es erneut oder gib den Barcode ein.`;
 }
 
 const format = (n: number, digits: number) => n.toLocaleString('de-DE', { maximumFractionDigits: digits });
@@ -80,19 +86,24 @@ export function BarcodeTest() {
     setLookup(undefined);
     setProblem('');
     setScanning(true);
-    startScanner(video.current!, (code) => {
+    const fail = (message: string) => {
+      if (cancelled) return;
       setScanning(false);
-      void search(code, since);
-    }).then(
+      setProblem(message);
+    };
+    startScanner(
+      video.current!,
+      (code) => {
+        setScanning(false);
+        void search(code, since);
+      },
+      (error) => fail(scannerMessage(error)),
+    ).then(
       (stopFn) => {
         stopScanner = stopFn;
         if (cancelled) stopFn();
       },
-      (error) => {
-        if (cancelled) return;
-        setScanning(false);
-        setProblem(cameraMessage(error));
-      },
+      (error) => fail(cameraMessage(error)),
     );
   }
 

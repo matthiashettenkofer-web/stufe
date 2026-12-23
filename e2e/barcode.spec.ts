@@ -160,6 +160,78 @@ test.describe('mit abgefangener Produktdatenbank', () => {
     await expect(page.getByRole('heading', { name: 'Testriegel' })).toBeVisible();
   });
 
+  const brokenScanner: [string, () => void, RegExp][] = [
+    [
+      'jedes Bild beim Lesen scheitert',
+      () => {
+        CanvasRenderingContext2D.prototype.getImageData = () => {
+          throw new DOMException('broken', 'SecurityError');
+        };
+      },
+      /Der Scanner ließ sich nicht starten \(SecurityError\)/,
+    ],
+    [
+      'das Video nicht abgespielt werden darf',
+      () => {
+        HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('blocked', 'NotAllowedError'));
+      },
+      /Der Scanner ließ sich nicht starten \(NotAllowedError\)/,
+    ],
+    [
+      'nie ein Kamerabild ankommt',
+      // A canvas that is never painted delivers no frames.
+      () => {
+        CanvasRenderingContext2D.prototype.fillRect = () => {};
+      },
+      /Der Scanner ließ sich nicht starten \(NoPictureError\)/,
+    ],
+  ];
+  for (const [name, breakIt, message] of brokenScanner) {
+    test(`wenn ${name}, stoppt die Kamera mit Meldung`, async ({ page }) => {
+      await fakeCamera(page);
+      await page.addInitScript(breakIt);
+      await page.goto('./#/test/barcode');
+      await page.getByRole('button', { name: 'Kamera starten' }).click();
+      await expect(page.getByRole('alert')).toHaveText(message, { timeout: 15_000 });
+      expect(await cameraStates(page)).toEqual(['ended']);
+      await expect(page.getByRole('button', { name: 'Kamera starten' })).toBeVisible();
+    });
+  }
+
+  test('einzelne unlesbare Bilder brechen den Scan nicht ab', async ({ page }) => {
+    await fakeCamera(page);
+    await page.addInitScript(() => {
+      const read = CanvasRenderingContext2D.prototype.getImageData;
+      let failures = 5;
+      CanvasRenderingContext2D.prototype.getImageData = function (...args) {
+        if (failures-- > 0) throw new DOMException('once', 'SecurityError');
+        return read.apply(this, args);
+      };
+    });
+    await page.route(OFF, json(200, withoutKcal));
+    await page.goto('./#/test/barcode');
+    await page.getByRole('button', { name: 'Kamera starten' }).click();
+    await expect(page.getByRole('heading', { name: 'Testriegel' })).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
+  test('nach Abbrechen meldet ein abgebrochenes Abspielen nichts', async ({ page }) => {
+    await fakeCamera(page);
+    await page.addInitScript(() => {
+      HTMLMediaElement.prototype.play = () =>
+        new Promise((_, reject) => {
+          Object.assign(window, { rejectPlay: () => reject(new DOMException('stopped', 'AbortError')) });
+        });
+    });
+    await page.goto('./#/test/barcode');
+    await page.getByRole('button', { name: 'Kamera starten' }).click();
+    await page.waitForFunction(() => 'rejectPlay' in window);
+    await page.getByRole('button', { name: 'Abbrechen' }).click();
+    await page.evaluate(() => (window as unknown as { rejectPlay: () => void }).rejectPlay());
+    await expect(page.getByRole('button', { name: 'Kamera starten' })).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
   test('Abbrechen und Handeingabe stoppen die laufende Kamera', async ({ page }) => {
     await fakeCamera(page);
     // A blank picture, so no hit can stop the camera on its own.
