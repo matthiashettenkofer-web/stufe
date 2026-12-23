@@ -69,6 +69,7 @@ test('tab bar switches between the samples and marks what is missing', async ({ 
   for (const name of ['Fasten', 'Verlauf', 'Einstellungen']) {
     const missing = page.getByRole('button', { name: `${name}, folgt später` });
     await expect(missing).toHaveAttribute('aria-disabled', 'true');
+    await expect(missing.getByText('folgt', { exact: true })).toBeVisible();
     await missing.click({ force: true });
     await expect(page.getByRole('status')).toContainText(name);
   }
@@ -124,7 +125,7 @@ test('amount, missing nutrients, search and going over the goal', async ({ page 
   await dialog.getByRole('button', { name: 'Zu Abend hinzufügen' }).click();
   await dialog.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.getByTestId('kcal')).toHaveText('126 kcal über dem Ziel');
-  await expect(page.getByText('1 Eintrag ohne Nährwerte')).toBeVisible();
+  await expect(page.getByText('1 Eintrag ohne vollständige Nährwerte')).toBeVisible();
 });
 
 test('today: fasting, water, weight and cards respond', async ({ page }) => {
@@ -198,4 +199,47 @@ test('a set can be reopened and the whole unit finished', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Ganzkörper B beendet' })).toBeVisible();
   await page.getByRole('link', { name: 'Zu Heute' }).click();
   await expect(page.getByText('13 von 13 Sätzen erledigt')).toBeVisible();
+});
+
+test('a food with only some macros is named as incomplete', async ({ page }) => {
+  await page.goto('#/muster/essen');
+  await expect(page.getByText(/ohne vollständige Nährwerte/)).toBeHidden();
+  await button(page, 'Zu Abend hinzufügen').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Neues Lebensmittel' }).click();
+  await dialog.getByRole('textbox', { name: 'Name' }).fill('Eintopf');
+  await dialog.getByRole('textbox', { name: 'Kalorien (kcal)' }).fill('90');
+  await dialog.getByRole('textbox', { name: 'Eiweiß (g)' }).fill('6');
+  await dialog.getByRole('button', { name: 'Weiter zur Menge' }).click();
+  await dialog.getByRole('button', { name: 'Zu Abend hinzufügen' }).click();
+  await dialog.getByRole('button', { name: 'Fertig' }).click();
+
+  await expect(page.getByTestId('kcal')).toHaveText('824 kcal übrig');
+  await expect(page.getByText('1 Eintrag ohne vollständige Nährwerte')).toBeVisible();
+  await tab(page, 'Heute').click();
+  await expect(page.getByText('1 Eintrag ohne vollständige Nährwerte')).toBeVisible();
+});
+
+test('totals say "keine Angabe" when no entry has the value, and 0 on an empty day', async ({ page }) => {
+  await page.goto('#/muster/essen');
+  const dialog = page.getByRole('dialog');
+  for (const name of ['Haferflocken', 'Milch', 'Banane', 'Linsen-Bolognese', 'Gemischter Salat', 'Haselnüsse']) {
+    await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+    await dialog.getByRole('button', { name: 'Entfernen' }).click();
+    await expect(dialog).toBeHidden();
+  }
+  await page.getByText('Weitere Nährwerte').click();
+  await expect(page.getByText('0 von 120 g')).toBeVisible();
+  await expect(page.getByText('keine Angabe')).toHaveCount(0);
+
+  await button(page, 'Zu Mittag hinzufügen').click();
+  await dialog.getByRole('button', { name: 'Nur Kalorien' }).click();
+  await dialog.getByRole('textbox', { name: 'Kalorien (kcal)' }).fill('500');
+  await dialog.getByRole('button', { name: 'Zu Mittag hinzufügen' }).click();
+  await dialog.getByRole('button', { name: 'Fertig' }).click();
+
+  // Three macros and four further nutrients.
+  await expect(page.getByRole('definition').filter({ hasText: 'keine Angabe' })).toHaveCount(7);
+  await expect(page.getByRole('definition').filter({ hasText: /\b0( von \d+)? g/ })).toHaveCount(0);
+  await expectSoundLayout(page);
 });

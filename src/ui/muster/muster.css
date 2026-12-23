@@ -88,12 +88,16 @@ div.app {
   flex: none;
 }
 
-.kopf .symbol {
-  margin-right: -10px;
+.einstellungen {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted);
 }
 
-.app .leise {
-  color: var(--muted);
+.einstellungen small {
+  font-size: min(0.625rem, 11px);
 }
 
 .hinweis {
@@ -367,7 +371,13 @@ div.app {
   font-size: var(--text-small);
 }
 
+/* Same height with and without a value, so the bars stay in line. */
+.makros dd:not(.balken) {
+  line-height: 1.7rem;
+}
+
 .makros strong {
+  line-height: 1;
   color: var(--text);
   font-size: var(--text-title);
 }

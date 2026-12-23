@@ -94,15 +94,22 @@ function WeitereNaehrwerte({ eintraege }: { eintraege: Eintrag[] }) {
         <Icon name="runter" size={20} />
       </summary>
       <dl className="werte">
-        {NAEHRWERTE.slice(3).map(([key, name]) => (
-          <div key={key}>
-            <dt>{name}</dt>
-            <dd>
-              {total[key].ohneAngabe > 0 && <small>{total[key].ohneAngabe} ohne Angabe </small>}
-              {zahl(total[key].wert, 1)} g
-            </dd>
-          </div>
-        ))}
+        {NAEHRWERTE.slice(3).map(([key, name]) => {
+          const { wert, ohneAngabe } = total[key];
+          return (
+            <div key={key}>
+              <dt>{name}</dt>
+              {wert === null ? (
+                <dd className="ohne">keine Angabe</dd>
+              ) : (
+                <dd>
+                  {ohneAngabe > 0 && <small>{ohneAngabe} ohne Angabe </small>}
+                  {zahl(wert, 1)} g
+                </dd>
+              )}
+            </div>
+          );
+        })}
       </dl>
     </details>
   );

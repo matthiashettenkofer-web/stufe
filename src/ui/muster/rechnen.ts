@@ -59,17 +59,24 @@ export function nurKalorien(name: string, kcal: number, mahlzeit: Mahlzeit): Ein
   return { id: nextId++, mahlzeit, name: name || 'Nur Kalorien', werte: { kcal, ...unknown } };
 }
 
-type Summe = { wert: number; ohneAngabe: number };
+/** `wert` is null when there are entries but none of them has the value. */
+type Summe = { wert: number | null; ohneAngabe: number };
 
 export function summe(entries: Eintrag[]): { kcal: number } & Record<Naehrwert, Summe> {
   const sums = NAEHRWERTE.map(([key]) => {
     const known = entries.flatMap((e) => e.werte[key] ?? []);
-    return [key, { wert: known.reduce((a, b) => a + b, 0), ohneAngabe: entries.length - known.length }];
+    const wert = entries.length > 0 && known.length === 0 ? null : known.reduce((a, b) => a + b, 0);
+    return [key, { wert, ohneAngabe: entries.length - known.length }];
   });
   return {
     kcal: entries.reduce((sum, e) => sum + e.werte.kcal, 0),
     ...(Object.fromEntries(sums) as Record<Naehrwert, Summe>),
   };
+}
+
+/** Number of entries missing at least one of the three macros. */
+export function ohneMakros(entries: Eintrag[]): number {
+  return entries.filter(({ werte }) => [werte.eiweiss, werte.kohlenhydrate, werte.fett].includes(null)).length;
 }
 
 export const zahl = (value: number, digits = 0) => value.toLocaleString('de-DE', { maximumFractionDigits: digits });

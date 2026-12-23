@@ -1,6 +1,6 @@
 import { MAHLZEITEN, ZIEL } from './beispiel';
 import { Icon } from './Icon';
-import { summe, zahl, type Eintrag } from './rechnen';
+import { ohneMakros, summe, zahl, type Eintrag } from './rechnen';
 
 type Props = { eintraege: Eintrag[]; klein?: boolean; onAdd: () => void };
 
@@ -43,23 +43,30 @@ const MAKROS = [
 
 export function Makros({ eintraege }: { eintraege: Eintrag[] }) {
   const total = summe(eintraege);
-  const unknown = total.eiweiss.ohneAngabe;
+  const incomplete = ohneMakros(eintraege);
   return (
     <>
       <dl className="makros">
-        {MAKROS.map(([key, name]) => (
-          <div key={key}>
-            <dt>{name}</dt>
-            <dd>
-              <strong>{zahl(total[key].wert)}</strong> von {ZIEL[key]} g
-            </dd>
-            <dd className="balken" aria-hidden="true">
-              <i style={{ width: `${Math.min(100, (total[key].wert / ZIEL[key]) * 100)}%` }} />
-            </dd>
-          </div>
-        ))}
+        {MAKROS.map(([key, name]) => {
+          const { wert } = total[key];
+          return (
+            <div key={key}>
+              <dt>{name}</dt>
+              <dd>
+                {wert === null ? 'keine Angabe' : <><strong>{zahl(wert)}</strong> von {ZIEL[key]} g</>}
+              </dd>
+              <dd className="balken" aria-hidden="true">
+                <i style={{ width: `${Math.min(100, ((wert ?? 0) / ZIEL[key]) * 100)}%` }} />
+              </dd>
+            </div>
+          );
+        })}
       </dl>
-      {unknown > 0 && <p className="klein-text">{unknown} {unknown === 1 ? 'Eintrag' : 'Einträge'} ohne Nährwerte</p>}
+      {incomplete > 0 && (
+        <p className="klein-text">
+          {incomplete} {incomplete === 1 ? 'Eintrag' : 'Einträge'} ohne vollständige Nährwerte
+        </p>
+      )}
     </>
   );
 }

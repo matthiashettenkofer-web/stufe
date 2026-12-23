@@ -35,7 +35,8 @@ export function Rahmen({ titel, unter = DATUM, children }: { titel: string; unte
           <h1>{titel}</h1>
           <p>{unter}</p>
         </div>
-        <button {...later('Einstellungen')} className="symbol leise">
+        <button {...later('Einstellungen')} className="einstellungen">
+          <small>folgt</small>
           <Icon name="einstellungen" />
         </button>
       </header>
