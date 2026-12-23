@@ -63,8 +63,8 @@ Die Schlüssel müssen genau so geschrieben sein, auch das große K in `weightKg
 18. Lass bei Kalorien die **1** stehen, lass die anderen Felder leer und tippe auf **An Health senden**.
 19. Beim ersten Mal fragt das iPhone, ob der Kurzbefehl in Health schreiben darf. Erlaube es.
 20. Sieh in der App „Health“ unter Nahrungsenergie nach, ob 1 kcal angekommen ist.
-21. Wechsle zurück zu Stufe und beantworte „Hat es geklappt?“.
-22. Teste danach ein Gewicht mit Komma, zum Beispiel 82,4, und prüfe, ob in Health wirklich 82,4 steht und nicht 824 oder 82.
+21. Wechsle zurück zu Stufe und beantworte „Hat es geklappt?“. Startet Stufe dabei mit der Übersicht, öffne „Apple Health“ noch einmal. Die Frage steht dann dort.
+22. Leere danach das Feld Kalorien, damit nicht noch eine 1 geschrieben wird. Teste dann ein Gewicht mit Komma, zum Beispiel 82,4, und prüfe, ob in Health wirklich 82,4 steht und nicht 824 oder 82.
 
 ## Kurzbefehl 2: Health an Stufe
 

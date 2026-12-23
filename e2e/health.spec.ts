@@ -105,3 +105,30 @@ test('verweigerte Zwischenablage führt zum Textfeld', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Zwischenablage');
   await expect(field(page, 'Text aus dem Kurzbefehl')).toBeFocused();
 });
+
+test('sendet auch, wenn sich nichts speichern lässt', async ({ page }) => {
+  await page.evaluate(() => {
+    Storage.prototype.setItem = Storage.prototype.removeItem = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+  });
+  await send(page).click();
+  expect(await opened(page)).toHaveLength(1);
+  await page.getByRole('button', { name: 'Ja', exact: true }).click();
+  await expect(page.getByText('Als gesendet markiert')).toBeVisible();
+});
+
+test('Überschriften heißen wie die Kurzbefehle, die Hilfe nennt Namen und Anleitung', async ({ page }) => {
+  await expect(page.getByRole('heading', { level: 2, name: 'Stufe an Health' })).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 2, name: 'Health an Stufe' })).toHaveCount(1);
+  await page.getByText('Kurzbefehle einrichten').click();
+  await expect(page.getByText('Die Namen müssen genau stimmen')).toBeVisible();
+  const repository = process.env.GITHUB_REPOSITORY;
+  const link = page.getByRole('link', { name: 'Ausführliche Anleitung' });
+  if (repository) {
+    await expect(link).toHaveAttribute('href', `https://github.com/${repository}/blob/main/docs/kurzbefehle.md`);
+  } else {
+    await expect(link).toHaveCount(0);
+    await expect(page.getByText('docs/kurzbefehle.md')).toBeVisible();
+  }
+});

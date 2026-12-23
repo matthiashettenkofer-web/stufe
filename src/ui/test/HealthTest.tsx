@@ -6,6 +6,7 @@ import {
   type HealthExport,
   type HealthSample,
 } from '../../core/healthBridge';
+import { guideUrl } from '../../build';
 
 const FIELDS = [
   ['kcal', 'Kalorien (kcal)'],
@@ -28,6 +29,16 @@ function loadPending(): HealthExport | null {
     return JSON.parse(localStorage.getItem(PENDING) ?? 'null');
   } catch {
     return null;
+  }
+}
+
+/** Storing is only a help; without it sending must still work. */
+function storePending(data: HealthExport | null) {
+  try {
+    if (data) localStorage.setItem(PENDING, JSON.stringify(data));
+    else localStorage.removeItem(PENDING);
+  } catch {
+    // Storage is full or blocked.
   }
 }
 
@@ -72,20 +83,20 @@ function Send() {
     }
     setProblem('');
     setAnswer(undefined);
-    localStorage.setItem(PENDING, JSON.stringify(data));
+    storePending(data);
     setPending(data);
     window.location.assign(buildShortcutUrl('Stufe an Health', data));
   }
 
   function reply(yes: boolean) {
-    localStorage.removeItem(PENDING);
+    storePending(null);
     setPending(null);
     setAnswer(yes ? 'yes' : 'no');
   }
 
   return (
     <section>
-      <h2>App an Health</h2>
+      <h2>Stufe an Health</h2>
       {pending ? (
         <>
           <p>Hat es geklappt?</p>
@@ -157,7 +168,7 @@ function Paste() {
 
   return (
     <section>
-      <h2>Health an App</h2>
+      <h2>Health an Stufe</h2>
       <p className="muted">Führe zuerst den Kurzbefehl „Health an Stufe“ aus.</p>
       <button type="button" onClick={paste}>Aus Health einfügen</button>
       <form
@@ -236,8 +247,17 @@ function Help() {
       <summary>Kurzbefehle einrichten</summary>
       <p>
         Lege beide in der App „Kurzbefehle“ an. Die Namen der Aktionen können je nach iOS-Version leicht abweichen. Noch
-        nicht auf dem iPhone geprüft. Die ausführliche Anleitung liegt im Projekt auf GitHub unter docs/kurzbefehle.md.
+        nicht auf dem iPhone geprüft.
       </p>
+      <p>
+        Die Namen müssen genau stimmen, mit denselben Groß- und Kleinbuchstaben: „Stufe an Health“ und „Health an
+        Stufe“.
+      </p>
+      {guideUrl ? (
+        <a className="external" href={guideUrl} target="_blank" rel="noreferrer">Ausführliche Anleitung</a>
+      ) : (
+        <p>Die ausführliche Anleitung liegt im Projekt auf GitHub unter docs/kurzbefehle.md.</p>
+      )}
       <h2>Stufe an Health</h2>
       <ol>
         <li>„Wörterbuch aus Eingabe abrufen“ mit der Kurzbefehleingabe.</li>
