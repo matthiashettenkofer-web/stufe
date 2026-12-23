@@ -117,3 +117,41 @@ button {
 .muted {
   color: var(--muted);
 }
+
+.product {
+  font-size: 1.3rem;
+  color: var(--text);
+}
+
+.camera {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: #000;
+}
+
+.camera[hidden] {
+  display: none;
+}
+
+form {
+  margin-top: 24px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px var(--gap);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
