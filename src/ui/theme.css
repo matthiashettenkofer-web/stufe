@@ -114,11 +114,53 @@ body {
   color: var(--accent);
 }
 
-.back {
+:is(.back, .footnote) {
   display: inline-flex;
   align-items: center;
   min-width: var(--tap);
   min-height: var(--tap);
+}
+
+.footnote {
+  margin-top: var(--gap);
+  font-size: var(--text-small);
+}
+
+.status {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.status p {
+  margin: 0;
+}
+
+.status .install-hint {
+  margin: var(--space-1) 0 var(--space-3);
+}
+
+.install-hint {
+  color: var(--text);
+  font-size: var(--text-label);
+}
+
+.status .status-update {
+  margin-top: var(--space-3);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.status button {
+  margin-top: var(--space-2);
+  font-size: var(--text-label);
+}
+
+.lizenzen {
+  font-family: inherit;
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .list {
@@ -169,6 +211,12 @@ body {
 
 .muted {
   color: var(--muted);
+}
+
+.external {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
 }
 
 .product {

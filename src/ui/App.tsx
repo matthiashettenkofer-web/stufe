@@ -1,8 +1,10 @@
 import { useEffect, useSyncExternalStore, type ComponentType } from 'react';
+import { Lizenzen } from './Lizenzen';
 import { Bilder } from './muster/Bilder';
 import { Essen } from './muster/Essen';
 import { Heute } from './muster/Heute';
 import { Training } from './muster/Training';
+import { Status } from './Status';
 import { BarcodeTest } from './test/BarcodeTest';
 import { HealthTest } from './test/HealthTest';
 import { StorageTest } from './test/StorageTest';
@@ -30,6 +32,8 @@ const groups: { title: string; routes: Route[] }[] = [
   },
 ];
 
+const licences: Route = { hash: '#/lizenzen', title: 'Lizenzen', Page: Lizenzen };
+
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
   return () => window.removeEventListener('hashchange', onChange);
@@ -37,7 +41,7 @@ function subscribe(onChange: () => void) {
 
 export function App() {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash);
-  const route = groups.flatMap((g) => g.routes).find((r) => r.hash === hash);
+  const route = [...groups.flatMap((g) => g.routes), licences].find((r) => r.hash === hash);
 
   // Braces matter: scrollTo may return a Promise, which React would take for a cleanup function.
   useEffect(() => {
@@ -59,6 +63,7 @@ function Start() {
   return (
     <main className="page">
       <h1>Etappe 0</h1>
+      <Status />
       {groups.map((group) => (
         <section key={group.title}>
           <h2>{group.title}</h2>
@@ -71,6 +76,7 @@ function Start() {
           </ul>
         </section>
       ))}
+      <a className="footnote" href={licences.hash}>{licences.title}</a>
     </main>
   );
 }

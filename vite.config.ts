@@ -3,15 +3,26 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const { BASE_PATH, GITHUB_REPOSITORY, GITHUB_SHA } = process.env;
+
 export default defineConfig({
   // GitHub Pages serves the app below /<repo>/; the workflow passes that in.
-  base: process.env.BASE_PATH ?? '/',
+  base: BASE_PATH ?? '/',
+  // GitHub Actions sets the two GITHUB_ variables. See src/build.ts.
+  define: {
+    __BUILD_COMMIT__: JSON.stringify(GITHUB_SHA?.slice(0, 7) ?? 'lokal'),
+    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+    __GUIDE_URL__: JSON.stringify(
+      GITHUB_REPOSITORY ? `https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/kurzbefehle.md` : '',
+    ),
+  },
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
-      // Plain registration script: an update never reloads the page while someone is typing.
-      injectRegister: 'script-defer',
+      // A new version waits until someone taps the button on the start page, so that an update
+      // never reloads the page while someone is typing. src/platform/serviceWorker.ts registers it.
+      registerType: 'prompt',
+      injectRegister: false,
       manifest: {
         name: 'Stufe',
         short_name: 'Stufe',
@@ -27,7 +38,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,wasm,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,wasm,woff2,txt}'],
         // The barcode decoder (WASM) is larger than the 2 MiB default.
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },

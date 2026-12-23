@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { InstallHint } from '../Status';
 import { db, requestPersistence, type Probe } from '../../platform/db';
 
 export function StorageTest() {
@@ -27,10 +28,11 @@ export function StorageTest() {
 
   return (
     <>
+      <InstallHint />
       <dl className="list">
         <div>
           <dt>Gespeichert</dt>
-          <dd>{entries ? `${entries.length} ${entries.length === 1 ? 'Eintrag' : 'Einträge'}` : '…'}</dd>
+          <dd>{entries ? `${entries.length} ${entries.length === 1 ? 'Eintrag' : 'Einträge'}` : failed ? '–' : '…'}</dd>
         </div>
         <div>
           <dt>Ältester Eintrag</dt>

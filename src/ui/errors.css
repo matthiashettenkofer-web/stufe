@@ -1,0 +1,34 @@
+.fehler {
+  position: fixed;
+  z-index: 10;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-width: 34rem;
+  max-height: 60dvh;
+  margin: 0 auto;
+  padding: var(--gap) calc(env(safe-area-inset-right) + var(--gap)) calc(env(safe-area-inset-bottom) + var(--gap))
+    calc(env(safe-area-inset-left) + var(--gap));
+  overflow-y: auto;
+  border: 1px solid var(--control);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface);
+}
+
+.fehler p {
+  margin: var(--space-1) 0 var(--space-3);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.fehler button {
+  width: 100%;
+  min-height: var(--tap);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+}
